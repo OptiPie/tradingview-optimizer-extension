@@ -4,7 +4,7 @@ title: "News"
 ---
 
 ## What's New!
-### Version: v2.2.0-v2.2.2
+### Version: v2.2.0-v2.2.4
 
 > **Found a winner? Apply it in one click. No more typing inputs by hand.**
 
@@ -21,6 +21,7 @@ title: "News"
 - **Bulk Delete** on the Reports tab. Select several reports, or everything before a date, and remove them at once.
 - General small bug fixes.
 - Hotfix to match latest TradingView changes.
+- Fixed multi timeframe optimization after recent TradingView updates.
 
 ## Previous Updates
 ### Version: v2.1.0
