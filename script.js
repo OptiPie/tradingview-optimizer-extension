@@ -142,7 +142,7 @@ async function Process() {
                         }
                         timeIntervalDropdown.click()
 
-                        let timeIntervalQuery = `div[data-value='${userTimeFrames[i][0]}']`
+                        let timeIntervalQuery = `div[data-interval='${userTimeFrames[i][0]}'] button`
                         await sleep(1000)
                         document.querySelector(timeIntervalQuery).click()
                         await sleep(1000)
@@ -461,8 +461,7 @@ function prepareInitialReport() {
 
     let userInputsToString = buildParametersString()
 
-    let dateRange = document.querySelector(`div[class*='backtesting' i] div[class*='dateRange' i] 
-        span[class*='container' i]`)?.innerText
+    let dateRange = document.querySelector('[data-qa-id="date-range-menu"]')?.getAttribute("aria-label")
 
     reportDataMessage = {
         "strategyID": Date.now(),
