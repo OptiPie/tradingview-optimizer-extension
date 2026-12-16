@@ -1,4 +1,4 @@
-name: Merge main into gh-pages
+name: Open PR from main into gh-pages
 
 on:
   push:
@@ -6,36 +6,42 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
+  pull-requests: write
 
 concurrency:
-  group: merge-main-into-gh-pages
+  group: pr-main-into-gh-pages
   cancel-in-progress: false
 
 jobs:
-  merge:
+  open-pr:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # full history is needed to merge
-
-      - name: Configure git identity
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Merge main into gh-pages
+      - name: Open PR if none is open
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
           set -e
-          git fetch origin gh-pages main
 
-          # Create a local gh-pages tracking the remote one
-          git checkout -B gh-pages origin/gh-pages
+          # An open main -> gh-pages PR updates itself with new main commits,
+          # so only create one when none exists.
+          existing=$(gh pr list --repo "$REPO" --base gh-pages --head main \
+                       --state open --json number --jq '.[0].number')
 
-          # Merge the latest main; fails the job on conflicts
-          git merge --no-ff --no-edit origin/main \
-            -m "Merge main (${GITHUB_SHA::7}) into gh-pages"
+          if [ -n "$existing" ]; then
+            echo "PR #$existing is already open; it now includes ${GITHUB_SHA::7}."
+            exit 0
+          fi
 
-          git push origin gh-pages
+          # Skip when gh-pages already contains everything in main
+          ahead=$(gh api "repos/$REPO/compare/gh-pages...main" --jq '.ahead_by')
+          if [ "$ahead" = "0" ]; then
+            echo "gh-pages is already up to date with main."
+            exit 0
+          fi
+
+          gh pr create --repo "$REPO" \
+            --base gh-pages --head main \
+            --title "Merge main into gh-pages" \
+            --body "Automated PR: brings the latest commits from \`main\` into \`gh-pages\`."
