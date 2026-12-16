@@ -4,7 +4,7 @@ title: "News"
 ---
 
 ## What's New!
-### Version: v2.2.0-v2.2.4
+### Version: v2.2.0-v2.2.5
 
 > **Found a winner? Apply it in one click. No more typing inputs by hand.**
 
