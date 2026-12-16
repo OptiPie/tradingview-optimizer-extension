@@ -142,9 +142,13 @@ async function Process() {
                         }
                         timeIntervalDropdown.click()
 
-                        let timeIntervalQuery = `div[data-interval='${userTimeFrames[i][0]}'] button`
                         await sleep(1000)
-                        document.querySelector(timeIntervalQuery).click()
+                        let timeIntervalButton = document.querySelector(`div[data-interval='${userTimeFrames[i][0]}'] button`)
+                        // legacy fallback for TradingView versions before the interval menu update
+                        if (timeIntervalButton == null) {
+                            timeIntervalButton = document.querySelector(`div[data-value='${userTimeFrames[i][0]}']`)
+                        }
+                        timeIntervalButton.click()
                         await sleep(1000)
                         reportDataMessage = prepareInitialReport()
                         await sleep(500)
@@ -462,6 +466,11 @@ function prepareInitialReport() {
     let userInputsToString = buildParametersString()
 
     let dateRange = document.querySelector('[data-qa-id="date-range-menu"]')?.getAttribute("aria-label")
+    // legacy fallback for TradingView versions before the date range menu update
+    if (dateRange == null) {
+        dateRange = document.querySelector(`div[class*='backtesting' i] div[class*='dateRange' i]
+        span[class*='container' i]`)?.innerText
+    }
 
     reportDataMessage = {
         "strategyID": Date.now(),
